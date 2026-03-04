@@ -1,0 +1,954 @@
+{
+    "name": "SEO Article Generator Agent — Full Suite",
+    "nodes": [
+        {
+            "parameters": {
+                "httpMethod": "POST",
+                "path": "seo-agent",
+                "responseMode": "responseNode",
+                "options": {
+                    "allowedOrigins": "*"
+                }
+            },
+            "id": "cd082f2b-9d28-44ef-954b-b461d008c08f",
+            "name": "Webhook Trigger",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2,
+            "position": [
+                -720,
+                0
+            ],
+            "webhookId": "seo-agent"
+        },
+        {
+            "parameters": {
+                "url": "=https://api.moz.com/jsonrpc",
+                "method": "POST",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpBasicAuth",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ]
+                },
+                "sendBody": true,
+                "contentType": "json",
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": "da",
+                    "method": "data.site.metrics.fetch",
+                    "params": {
+                        "data": {
+                            "site": "={{ $json.body.domain || 'example.com' }}"
+                        },
+                        "accessId": "={{ $credentials.mozSeoApi.accessId }}",
+                        "secretKey": "={{ $credentials.mozSeoApi.secretKey }}"
+                    }
+                },
+                "options": {}
+            },
+            "id": "aa100001-moz0-4000-a000-000000000001",
+            "name": "Moz — Domain Authority",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                -480,
+                -300
+            ],
+            "credentials": {
+                "httpBasicAuth": {
+                    "id": "MOZ_CREDENTIAL_ID",
+                    "name": "Moz API"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "url": "=https://api.semrush.com/",
+                "method": "GET",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "type",
+                            "value": "domain_ranks"
+                        },
+                        {
+                            "name": "key",
+                            "value": "={{ $credentials.semrushApi.apiKey }}"
+                        },
+                        {
+                            "name": "domain",
+                            "value": "={{ $json.body.domain || 'example.com' }}"
+                        },
+                        {
+                            "name": "database",
+                            "value": "us"
+                        },
+                        {
+                            "name": "export_columns",
+                            "value": "Ph,Nq,Cp,Co,Nr,Td"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "aa100002-smr0-4000-b000-000000000002",
+            "name": "SEMrush — Traffic & Keywords",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                -480,
+                -100
+            ],
+            "credentials": {
+                "httpQueryAuth": {
+                    "id": "SEMRUSH_CREDENTIAL_ID",
+                    "name": "SEMrush API"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "url": "=https://api.semrush.com/",
+                "method": "GET",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "type",
+                            "value": "phrase_this"
+                        },
+                        {
+                            "name": "key",
+                            "value": "={{ $credentials.semrushApi.apiKey }}"
+                        },
+                        {
+                            "name": "phrase",
+                            "value": "={{ $json.body.chatInput }}"
+                        },
+                        {
+                            "name": "database",
+                            "value": "us"
+                        },
+                        {
+                            "name": "export_columns",
+                            "value": "Ph,Nq,Cp,Co,Kd,Td"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "aa100003-smr1-4000-c000-000000000003",
+            "name": "SEMrush — Keyword Difficulty",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                -480,
+                100
+            ],
+            "credentials": {
+                "httpQueryAuth": {
+                    "id": "SEMRUSH_CREDENTIAL_ID",
+                    "name": "SEMrush API"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "url": "=https://api.ahrefs.com/v3/site-audit/all-issues",
+                "method": "GET",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "select",
+                            "value": "url,type,issue_type"
+                        },
+                        {
+                            "name": "target",
+                            "value": "={{ $json.body.domain || 'example.com' }}"
+                        },
+                        {
+                            "name": "limit",
+                            "value": "50"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "aa100004-ahr0-4000-d000-000000000004",
+            "name": "Ahrefs — Site Audit",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                -480,
+                300
+            ],
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "AHREFS_CREDENTIAL_ID",
+                    "name": "Ahrefs API"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "url": "=https://api.ahrefs.com/v3/site-explorer/backlinks",
+                "method": "GET",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "select",
+                            "value": "url_from,ahrefs_rank,domain_rating,traffic,value,links_external"
+                        },
+                        {
+                            "name": "target",
+                            "value": "={{ $json.body.domain || 'example.com' }}"
+                        },
+                        {
+                            "name": "limit",
+                            "value": "20"
+                        },
+                        {
+                            "name": "mode",
+                            "value": "domain"
+                        },
+                        {
+                            "name": "order_by",
+                            "value": "ahrefs_rank:desc"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "aa100005-ahr1-4000-e000-000000000005",
+            "name": "Ahrefs — Backlinks",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                -480,
+                500
+            ],
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "AHREFS_CREDENTIAL_ID",
+                    "name": "Ahrefs API"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "url": "=https://serpapi.com/search",
+                "method": "GET",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "engine",
+                            "value": "google"
+                        },
+                        {
+                            "name": "q",
+                            "value": "={{ $json.body.chatInput }}"
+                        },
+                        {
+                            "name": "num",
+                            "value": "10"
+                        },
+                        {
+                            "name": "api_key",
+                            "value": "={{ $credentials.serpApi.apiKey }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "aa100006-serp-4000-f000-000000000006",
+            "name": "SerpAPI — SERP Position Check",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                -480,
+                700
+            ],
+            "credentials": {
+                "httpQueryAuth": {
+                    "id": "SERPAPI_CREDENTIAL_ID",
+                    "name": "SerpAPI"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "merge-chatInput",
+                            "name": "chatInput",
+                            "value": "={{ $('Webhook Trigger').item.json.body.chatInput }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "merge-domain",
+                            "name": "domain",
+                            "value": "={{ $('Webhook Trigger').item.json.body.domain || 'example.com' }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "merge-da",
+                            "name": "domainAuthority",
+                            "value": "={{ $('Moz — Domain Authority').item.json.result?.metrics?.domainAuthority ?? 'N/A' }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "merge-traffic",
+                            "name": "organicTraffic",
+                            "value": "={{ $('SEMrush — Traffic & Keywords').item.json.split('\\n')[1]?.split(';')[1] ?? 'N/A' }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "merge-kd",
+                            "name": "keywordDifficulty",
+                            "value": "={{ $('SEMrush — Keyword Difficulty').item.json.split('\\n')[1]?.split(';')[4] ?? 'N/A' }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "merge-audit",
+                            "name": "siteAuditSummary",
+                            "value": "={{ JSON.stringify($('Ahrefs — Site Audit').item.json?.issues?.slice(0,10) ?? []) }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "merge-backlinks",
+                            "name": "topBacklinks",
+                            "value": "={{ JSON.stringify($('Ahrefs — Backlinks').item.json?.backlinks?.slice(0,10) ?? []) }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "merge-serp",
+                            "name": "serpResults",
+                            "value": "={{ JSON.stringify($('SerpAPI — SERP Position Check').item.json?.organic_results?.slice(0,10)?.map((r, i) => ({ position: i+1, title: r.title, link: r.link })) ?? []) }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "merge-serpPage",
+                            "name": "serpPageNumber",
+                            "value": "=1",
+                            "type": "number"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "aa100007-mrg0-4000-g000-000000000007",
+            "name": "Merge SEO Metrics",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                0,
+                200
+            ]
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "={{ $json.chatInput }}",
+                "options": {
+                    "systemMessage": "You are an elite SEO strategist and content writer. You receive a topic AND pre-fetched SEO metrics. Use ALL of the data below in your analysis and article.\n\n## Provided SEO Data\n- **Domain Being Analyzed:** {{ $json.domain }}\n- **Domain Authority (DA):** {{ $json.domainAuthority }} /100\n- **Organic Monthly Traffic:** {{ $json.organicTraffic }} visits/month\n- **Keyword Difficulty (KD):** {{ $json.keywordDifficulty }} /100\n- **SERP Page:** {{ $json.serpPageNumber }} (1 = first page of Google)\n- **Current SERP Top 10:**\n{{ $json.serpResults }}\n- **Top Backlinks (incoming):**\n{{ $json.topBacklinks }}\n- **Site Audit Issues (top 10):**\n{{ $json.siteAuditSummary }}\n\n## Your Task\nUsing the above data, produce a FULL SEO Report + Article package:\n\n### 1. SEO Metrics Summary\n- DA score interpretation (low/medium/high authority)\n- Traffic trend interpretation\n- Keyword difficulty rating (easy <30, medium 30-60, hard >60)\n- SERP landscape analysis based on top 10 results\n- Backlink profile summary (count, quality, diversity)\n- Site audit issues: categorize as Critical / Warning / Info\n\n### 2. Keyword Strategy\n- Primary keyword (from topic)\n- 5 secondary keywords with estimated KD and monthly search volume\n- 5 long-tail keyword phrases\n- LSI (Latent Semantic Indexing) keywords\n\n### 3. Backlink Opportunities\n- List 5 recommended backlink strategies based on competitor backlinks\n- Suggest 3 guest post targets based on niche\n\n### 4. SERP Gap Analysis\n- Identify what the top 10 SERP results are missing\n- Content angles that can outrank current top results\n\n### 5. SEO-Optimized Article (1800–2500 words)\n- **Meta Title** (max 60 chars, primary keyword first)\n- **Meta Description** (max 160 chars, include CTA)\n- **H1 Title** (compelling, keyword-rich)\n- **Introduction** (hook, primary keyword in first 100 words)\n- **5–7 H2 Sections** with detailed content\n- **H3 subsections** where appropriate\n- **FAQ Section** (6 questions)\n- **Conclusion** with CTA\n- Natural keyword density 1–2%\n- Include suggested internal & external linking anchor texts\n\n### 6. Site Audit Action Plan\n- Based on audit issues, provide a prioritized fix list\n- Estimate SEO impact (High/Medium/Low) for each fix\n\nReturn everything as a single, well-structured markdown document."
+                }
+            },
+            "id": "377100df-adea-4852-a971-e2975a679f3a",
+            "name": "SEO AI Agent",
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 1.7,
+            "position": [
+                320,
+                200
+            ]
+        },
+        {
+            "parameters": {
+                "model": "gpt-4o",
+                "options": {
+                    "maxTokens": 8192,
+                    "temperature": 0.65
+                }
+            },
+            "id": "ea970771-3784-45e0-ad79-354d5492d6c8",
+            "name": "OpenAI Chat Model",
+            "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+            "typeVersion": 1,
+            "position": [
+                260,
+                440
+            ],
+            "credentials": {
+                "openAiApi": {
+                    "id": "OPENAI_CREDENTIAL_ID",
+                    "name": "OpenAI API"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "options": {}
+            },
+            "id": "edb807fa-196d-48f4-a966-1e6742d555d8",
+            "name": "SerpAPI (Google Search Tool)",
+            "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+            "typeVersion": 1,
+            "position": [
+                420,
+                440
+            ],
+            "credentials": {
+                "serpApi": {
+                    "id": "SERPAPI_CREDENTIAL_ID",
+                    "name": "SerpAPI"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "respondWith": "text",
+                "responseBody": "={{ $json.output }}",
+                "options": {}
+            },
+            "id": "2671d930-520c-4afe-9c12-ad874f7075e5",
+            "name": "Respond to Webhook",
+            "type": "n8n-nodes-base.respondToWebhook",
+            "typeVersion": 1.5,
+            "position": [
+                640,
+                200
+            ]
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "fmt-article",
+                            "name": "article",
+                            "value": "={{ $json.output }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "fmt-title",
+                            "name": "title",
+                            "value": "={{ $('Merge SEO Metrics').item.json.chatInput }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "fmt-domain",
+                            "name": "domain",
+                            "value": "={{ $('Merge SEO Metrics').item.json.domain }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "fmt-da",
+                            "name": "domainAuthority",
+                            "value": "={{ $('Merge SEO Metrics').item.json.domainAuthority }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "fmt-traffic",
+                            "name": "organicTraffic",
+                            "value": "={{ $('Merge SEO Metrics').item.json.organicTraffic }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "fmt-kd",
+                            "name": "keywordDifficulty",
+                            "value": "={{ $('Merge SEO Metrics').item.json.keywordDifficulty }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "fmt-serp",
+                            "name": "serpPageNumber",
+                            "value": "={{ $('Merge SEO Metrics').item.json.serpPageNumber }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "fmt-backlinks",
+                            "name": "topBacklinks",
+                            "value": "={{ $('Merge SEO Metrics').item.json.topBacklinks }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "fmt-audit",
+                            "name": "siteAuditSummary",
+                            "value": "={{ $('Merge SEO Metrics').item.json.siteAuditSummary }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "fmt-date",
+                            "name": "generatedAt",
+                            "value": "={{ $now.toISO() }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "7513f64e-350c-422d-a74c-122d6e94d8f6",
+            "name": "Format SEO Data",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                880,
+                200
+            ]
+        },
+        {
+            "parameters": {
+                "operation": "append",
+                "documentId": {
+                    "__rl": true,
+                    "value": "YOUR_GOOGLE_SHEET_ID_HERE",
+                    "mode": "id"
+                },
+                "sheetName": {
+                    "__rl": true,
+                    "value": "SEO Reports",
+                    "mode": "name"
+                },
+                "columns": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "Title / Topic": "={{ $json.title }}",
+                        "Domain": "={{ $json.domain }}",
+                        "Domain Authority (DA)": "={{ $json.domainAuthority }}",
+                        "Organic Traffic / Month": "={{ $json.organicTraffic }}",
+                        "Keyword Difficulty (KD)": "={{ $json.keywordDifficulty }}",
+                        "SERP Page #": "={{ $json.serpPageNumber }}",
+                        "Top Backlinks (JSON)": "={{ $json.topBacklinks }}",
+                        "Site Audit Issues": "={{ $json.siteAuditSummary }}",
+                        "Full SEO Report": "={{ $json.article }}",
+                        "Date Generated": "={{ $json.generatedAt }}"
+                    },
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "Title / Topic",
+                            "displayName": "Title / Topic",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "Domain",
+                            "displayName": "Domain",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "Domain Authority (DA)",
+                            "displayName": "Domain Authority (DA)",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "Organic Traffic / Month",
+                            "displayName": "Organic Traffic / Month",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "Keyword Difficulty (KD)",
+                            "displayName": "Keyword Difficulty (KD)",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "SERP Page #",
+                            "displayName": "SERP Page #",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "Top Backlinks (JSON)",
+                            "displayName": "Top Backlinks (JSON)",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "Site Audit Issues",
+                            "displayName": "Site Audit Issues",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "Full SEO Report",
+                            "displayName": "Full SEO Report",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "Date Generated",
+                            "displayName": "Date Generated",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": false
+                },
+                "options": {}
+            },
+            "id": "7a4a5c11-3f9f-4d61-b96d-292fd62f458e",
+            "name": "Save to Google Sheets",
+            "type": "n8n-nodes-base.googleSheets",
+            "typeVersion": 4.5,
+            "position": [
+                1120,
+                0
+            ],
+            "credentials": {
+                "googleSheetsOAuth2Api": {
+                    "id": "GSHEETS_CREDENTIAL_ID",
+                    "name": "Google Sheets"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "folderId": "default",
+                "title": "={{ $json.title }} — Full SEO Report"
+            },
+            "id": "4225d671-1b35-441a-b8b7-716ca54f24cf",
+            "name": "Save to Google Docs",
+            "type": "n8n-nodes-base.googleDocs",
+            "typeVersion": 2,
+            "position": [
+                1120,
+                200
+            ],
+            "credentials": {
+                "googleDocsOAuth2Api": {
+                    "id": "GDOCS_CREDENTIAL_ID",
+                    "name": "Google Docs"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "sendTo": "YOUR_EMAIL@gmail.com",
+                "subject": "=🔍 SEO Full Report: {{ $json.title }}",
+                "message": "=📊 New SEO Full-Suite Report Generated!\n\n🌐 Domain: {{ $json.domain }}\n📈 Domain Authority: {{ $json.domainAuthority }}\n🚦 Traffic/Month: {{ $json.organicTraffic }}\n🎯 Keyword Difficulty: {{ $json.keywordDifficulty }}/100\n📄 SERP Page: {{ $json.serpPageNumber }}\n🔗 Backlinks: (see attached report)\n🛠 Audit Issues: (see attached report)\n📅 Generated: {{ $json.generatedAt }}\n\n---\n\n{{ $json.article }}",
+                "options": {}
+            },
+            "id": "08ddc42c-71aa-458c-a294-e697d36c398e",
+            "name": "Send Gmail Notification",
+            "type": "n8n-nodes-base.gmail",
+            "typeVersion": 2.1,
+            "position": [
+                1120,
+                400
+            ],
+            "webhookId": "8d35dd9b-b49f-4181-890b-1861dcb28f84",
+            "credentials": {
+                "gmailOAuth2": {
+                    "id": "GMAIL_CREDENTIAL_ID",
+                    "name": "Gmail"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "content": "## 🚀 SEO Article Generator Agent — Full Suite\n\n**WHAT THIS WORKFLOW DOES:**\n1. Receives a topic + domain via webhook\n2. Fetches Domain Authority (Moz)\n3. Fetches Organic Traffic & Keywords (SEMrush)\n4. Fetches Keyword Difficulty (SEMrush)\n5. Runs Site Audit (Ahrefs)\n6. Fetches Backlinks (Ahrefs)\n7. Checks SERP Top 10 (SerpAPI)\n8. Merges all data\n9. Sends everything to GPT-4o for full report\n10. Saves to Google Sheets, Docs & Gmail\n\n**Webhook endpoint:**\n`POST /webhook/seo-agent`\n```json\n{\n  \"chatInput\": \"best SEO tools 2025\",\n  \"domain\": \"yoursite.com\"\n}\n```",
+                "height": 540,
+                "width": 580
+            },
+            "id": "4eacba64-7a47-41ea-afd1-f0b0a0db47fa",
+            "name": "Instructions",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+                -1200,
+                -500
+            ],
+            "parameters_ui": {
+                "width": 580,
+                "height": 540
+            }
+        },
+        {
+            "parameters": {
+                "content": "## ⚠️ Credentials Required\n\n| Node | Credential Type | Key Needed |\n|------|----------------|------------|\n| OpenAI Chat Model | OpenAI API | API Key |\n| SerpAPI nodes | HTTP Query Auth | API Key |\n| Moz — Domain Authority | HTTP Basic Auth | Access ID + Secret |\n| SEMrush nodes | HTTP Query Auth | API Key |\n| Ahrefs nodes | HTTP Header Auth | Bearer Token |\n| Save to Google Sheets | Google OAuth2 | OAuth2 |\n| Save to Google Docs | Google OAuth2 | OAuth2 |\n| Send Gmail | Gmail OAuth2 | OAuth2 |\n\n➡️ See the Credentials Setup Guide artifact for step-by-step instructions.",
+                "height": 440,
+                "width": 580
+            },
+            "id": "0ad489c7-213b-4199-9a4b-191356a30614",
+            "name": "Credential Notes",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+                -1200,
+                80
+            ],
+            "parameters_ui": {
+                "width": 580,
+                "height": 440
+            }
+        },
+        {
+            "parameters": {
+                "content": "SEO FULL SUITE AGENT",
+                "height": 1100,
+                "width": 2200,
+                "color": 4
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [
+                -800,
+                -400
+            ],
+            "typeVersion": 1,
+            "id": "66c4444d-0a1e-4b59-aa4e-c48d30ce4798",
+            "name": "Background"
+        }
+    ],
+    "pinData": {},
+    "connections": {
+        "Webhook Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Moz — Domain Authority",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "SEMrush — Traffic & Keywords",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "SEMrush — Keyword Difficulty",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Ahrefs — Site Audit",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Ahrefs — Backlinks",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "SerpAPI — SERP Position Check",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Moz — Domain Authority": {
+            "main": [
+                [
+                    {
+                        "node": "Merge SEO Metrics",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "SEMrush — Traffic & Keywords": {
+            "main": [
+                [
+                    {
+                        "node": "Merge SEO Metrics",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "SEMrush — Keyword Difficulty": {
+            "main": [
+                [
+                    {
+                        "node": "Merge SEO Metrics",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Ahrefs — Site Audit": {
+            "main": [
+                [
+                    {
+                        "node": "Merge SEO Metrics",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Ahrefs — Backlinks": {
+            "main": [
+                [
+                    {
+                        "node": "Merge SEO Metrics",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "SerpAPI — SERP Position Check": {
+            "main": [
+                [
+                    {
+                        "node": "Merge SEO Metrics",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Merge SEO Metrics": {
+            "main": [
+                [
+                    {
+                        "node": "SEO AI Agent",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "OpenAI Chat Model": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "SEO AI Agent",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "SerpAPI (Google Search Tool)": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "SEO AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "SEO AI Agent": {
+            "main": [
+                [
+                    {
+                        "node": "Respond to Webhook",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Respond to Webhook": {
+            "main": [
+                [
+                    {
+                        "node": "Format SEO Data",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Format SEO Data": {
+            "main": [
+                [
+                    {
+                        "node": "Save to Google Sheets",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Save to Google Docs",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Send Gmail Notification",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Save to Google Docs": {
+            "main": [
+                []
+            ]
+        }
+    },
+    "active": false,
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate",
+        "availableInMCP": false
+    },
+    "versionId": "enhanced-v2-2026",
+    "meta": {
+        "templateCredsSetupCompleted": false,
+        "instanceId": "6181e66db60419222a7f48b03e74ec388ad47addecb0ecde75af69e55b86736e"
+    },
+    "id": "seo-full-suite-agent-v2",
+    "tags": [
+        "SEO",
+        "AI",
+        "Full Suite"
+    ]
+}
